@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diamond Bar $1 Beer</title>
+
+  <!-- Google Analytics: put Diamond Bar's own ID between the quotes to turn tracking on -->
+  <script>
+    const GA_ID = "";
+    if (GA_ID) {
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+      document.head.appendChild(tag);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', GA_ID);
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f5132, #198754);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 720px;
+      width: 100%;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 40px 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: 1.05rem;
+      margin: 10px 0 20px;
+      line-height: 1.5;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .btn {
+      width: 100%;
+      max-width: 360px;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+
+    .instagram { background: white; color: #198754; }
+    .reviews { background: #ffd54f; color: #222; }
+    .claim { background: #0b2e13; color: white; }
+
+    .claim:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hidden { display: none; }
+
+    .code-box {
+      margin-top: 24px;
+      padding: 20px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 16px;
+    }
+
+    .code {
+      margin-top: 10px;
+      padding: 12px 16px;
+      background: white;
+      color: #0f5132;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .small {
+      margin-top: 24px;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .done {
+      text-decoration: line-through;
+      opacity: 0.9;
+    }
+
+    .steps {
+      margin-top: 10px;
+      line-height: 1.8;
+    }
+
+    .today-tag {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>You are that much closer to a $1 beer 🍺</h1>
+  <p>Follow us on Instagram and leave a review to unlock your code.</p>
+
+  <div class="steps">
+    <div id="stepInstagram">1. Visit Instagram</div>
+    <div id="stepReviews">2. Visit Reviews</div>
+    <div id="stepClaim">3. Claim Code</div>
+  </div>
+
+  <div class="buttons">
+    <a class="btn instagram"
+       href="https://www.instagram.com/diamond_bar_golf_course"
+       target="_blank"
+       rel="noopener noreferrer"
+       onclick="clickIG()">
+       Visit Diamond Bar Instagram
+    </a>
+
+    <a class="btn reviews"
+       href="https://www.google.com/search?q=diamond+bar+golf+course+google+reviews"
+       target="_blank"
+       rel="noopener noreferrer"
+       onclick="clickReviews()">
+       Visit Diamond Bar Reviews
+    </a>
+
+    <button id="claimBtn" class="btn claim" onclick="claimCode()" disabled>
+      Claim Code
+    </button>
+  </div>
+
+  <div id="statusText" style="margin-top:18px;">
+    Complete steps 1 and 2 to unlock your code.
+  </div>
+
+  <div id="codeBox" class="code-box hidden">
+    <div id="codeHeader"><strong>Your code:</strong></div>
+    <div id="code" class="code"></div>
+    <div id="todayTag" class="today-tag"></div>
+  </div>
+
+  <div class="small">
+    Limit one code per device.
+  </div>
+</div>
+
+<script>
+  function pad(num) {
+    return String(num).padStart(2, '0');
+  }
+
+  function getTodayKey() {
+    const now = new Date();
+    const month = pad(now.getMonth() + 1);
+    const day = pad(now.getDate());
+    return `${month}${day}`; // ex: 0330
+  }
+
+  function getTodayDisplay() {
+    const now = new Date();
+    return now.toLocaleDateString();
+  }
+
+  function generateCode() {
+    const today = getTodayKey();
+    const number = Math.floor(100 + Math.random() * 900);
+    return `DB${today}-${number}`;
+  }
+
+  function clickIG() {
+    localStorage.setItem("db_ig", "true");
+    document.getElementById("stepInstagram").classList.add("done");
+    update();
+  }
+
+  function clickReviews() {
+    localStorage.setItem("db_rev", "true");
+    document.getElementById("stepReviews").classList.add("done");
+    update();
+  }
+
+  function update() {
+    const ig = localStorage.getItem("db_ig") === "true";
+    const rev = localStorage.getItem("db_rev") === "true";
+    const claimed = localStorage.getItem("db_claimed") === "true";
+
+    if (ig && rev && !claimed) {
+      document.getElementById("claimBtn").disabled = false;
+      document.getElementById("statusText").innerText = "Your code is ready to claim.";
+    }
+
+    if (!ig || !rev) {
+      document.getElementById("statusText").innerText = "Complete steps 1 and 2 to unlock your code.";
+    }
+
+    if (claimed) {
+      showSaved();
+      document.getElementById("claimBtn").disabled = true;
+      document.getElementById("stepClaim").classList.add("done");
+      document.getElementById("statusText").innerText =
+        localStorage.getItem("db_claimDate") === getTodayKey()
+          ? "Show this code to staff today."
+          : "This device already claimed a code.";
+    }
+  }
+
+  function claimCode() {
+    const ig = localStorage.getItem("db_ig") === "true";
+    const rev = localStorage.getItem("db_rev") === "true";
+
+    if (!ig || !rev) {
+      alert("Please complete steps 1 and 2 first.");
+      return;
+    }
+
+    const code = generateCode();
+    const today = getTodayKey();
+
+    localStorage.setItem("db_claimed", "true");
+    localStorage.setItem("db_code", code);
+    localStorage.setItem("db_claimDate", today);
+
+    document.getElementById("stepClaim").classList.add("done");
+    document.getElementById("code").innerText = code;
+    document.getElementById("todayTag").innerText = "Valid today only: " + getTodayDisplay();
+    document.getElementById("codeBox").classList.remove("hidden");
+    document.getElementById("statusText").innerText = "Show this code to staff today.";
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'claim_code', {
+        event_category: 'Promo',
+        event_label: code
+      });
+    }
+
+    update();
+  }
+
+  function showSaved() {
+    const code = localStorage.getItem("db_code");
+    const claimDate = localStorage.getItem("db_claimDate");
+    const today = getTodayKey();
+
+    if (!code) return;
+
+    document.getElementById("code").innerText = code;
+    document.getElementById("codeBox").classList.remove("hidden");
+
+    if (claimDate === today) {
+      document.getElementById("codeHeader").innerHTML = "<strong>Your code:</strong>";
+      document.getElementById("todayTag").innerText = "Valid today only: " + getTodayDisplay();
+    } else {
+      document.getElementById("codeHeader").innerHTML = "<strong>Expired code:</strong>";
+      document.getElementById("todayTag").innerText = "This code was from a previous day and should not be accepted.";
+    }
+  }
+
+  update();
+</script>
+
+</body>
+</html>
